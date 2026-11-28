@@ -23,6 +23,7 @@ public data class ScrollbarStyle(
     public val activeThumbColor: Color,
     public val gutterColor: Color,
     public val thickness: Dp,
+    public val gutter: Dp,
     public val shape: Shape,
 ) {
     public companion object {
@@ -31,6 +32,7 @@ public data class ScrollbarStyle(
             activeThumbColor = Color.White.copy(alpha = 0.5f),
             gutterColor = Color.Black.copy(alpha = 0.1f),
             thickness = ScrollbarDefaults.thickness,
+            gutter = ScrollbarDefaults.thickness,
             shape = ScrollbarDefaults.shape,
         )
 
@@ -40,12 +42,14 @@ public data class ScrollbarStyle(
             activeThumbColor: Color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
             gutterColor: Color = MaterialTheme.colorScheme.background.copy(alpha = 0.25f),
             thickness: Dp = ScrollbarDefaults.thickness,
+            gutter: Dp = thickness,
             shape: Shape = RoundedCornerShape(50),
         ): ScrollbarStyle = ScrollbarStyle(
             thumbColor = thumbColor,
             activeThumbColor = activeThumbColor,
             gutterColor = gutterColor,
             thickness = thickness,
+            gutter = gutter,
             shape = shape,
         )
     }

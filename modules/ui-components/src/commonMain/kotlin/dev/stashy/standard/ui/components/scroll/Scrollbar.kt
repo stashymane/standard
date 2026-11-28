@@ -65,9 +65,9 @@ internal fun Scrollbar(
     if (scrollbarState.maxValue <= 0.0) return
 
     val trackModifier = if (isVertical) {
-        Modifier.width(style.thickness * 2).fillMaxHeight()
+        Modifier.width(style.thickness + style.gutter).fillMaxHeight()
     } else {
-        Modifier.height(style.thickness * 2).fillMaxWidth()
+        Modifier.height(style.thickness + style.gutter).fillMaxWidth()
     }
     val thumbModifier = if (isVertical) Modifier.width(style.thickness) else Modifier.height(style.thickness)
 

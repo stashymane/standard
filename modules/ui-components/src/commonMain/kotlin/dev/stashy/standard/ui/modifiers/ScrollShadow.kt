@@ -26,7 +26,9 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.stashy.standard.ui.components.scroll.ScrollbarState
 import dev.stashy.standard.ui.components.scroll.VerticalScrollbar
+import dev.stashy.standard.ui.components.scroll.rememberScrollbarState
 import dev.stashy.standard.ui.gradients.easedVerticalGradient
 import dev.stashy.standard.ui.gradients.stop
 import dev.stashy.standard.ui.gradients.toEasingFunction
@@ -39,7 +41,7 @@ private data class HiddenScroll(
 
 public object ScrollShadowDefaults {
     public inline val height: Dp
-        get() = 32.dp
+        get() = 64.dp
 
     @get:Composable
     public inline val color: Color
@@ -57,7 +59,7 @@ private fun rememberScrollShadowGradient(color: Color, height: Float): Brush = r
 
 @Composable
 public fun Modifier.verticalScrollShadow(
-    state: LazyListState,
+    scrollbarState: ScrollbarState,
     height: Dp = ScrollShadowDefaults.height,
     color: Color = ScrollShadowDefaults.color,
 ): Modifier {
@@ -67,52 +69,31 @@ public fun Modifier.verticalScrollShadow(
     return drawWithContent {
         drawContent()
 
-        drawScrollShadows(state.hiddenScroll(heightPx), heightPx, gradient)
+        val value = scrollbarState.value
+        drawScrollShadows(
+            HiddenScroll(
+                top = value.toFloat(),
+                bottom = (scrollbarState.maxValue - value).toFloat(),
+            ),
+            heightPx,
+            gradient,
+        )
     }
 }
+
+@Composable
+public fun Modifier.verticalScrollShadow(
+    state: LazyListState,
+    height: Dp = ScrollShadowDefaults.height,
+    color: Color = ScrollShadowDefaults.color,
+): Modifier = verticalScrollShadow(rememberScrollbarState(state), height, color)
 
 @Composable
 public fun Modifier.verticalScrollShadow(
     state: ScrollState,
     height: Dp = ScrollShadowDefaults.height,
     color: Color = ScrollShadowDefaults.color,
-): Modifier {
-    val heightPx = with(LocalDensity.current) { height.toPx() }
-    val gradient = rememberScrollShadowGradient(color, heightPx)
-
-    return drawWithContent {
-        drawContent()
-
-        drawScrollShadows(state.hiddenScroll(), heightPx, gradient)
-    }
-}
-
-private fun LazyListState.hiddenScroll(height: Float): HiddenScroll {
-    val top = if (firstVisibleItemIndex > 0) {
-        height
-    } else {
-        firstVisibleItemScrollOffset.toFloat()
-    }
-
-    val layoutInfo = layoutInfo
-    val lastItem = layoutInfo.visibleItemsInfo.lastOrNull()
-    val bottom = when {
-        lastItem == null -> 0f
-        lastItem.index < layoutInfo.totalItemsCount - 1 -> height
-        else -> (
-                lastItem.offset + lastItem.size +
-                        layoutInfo.afterContentPadding -
-                        layoutInfo.viewportEndOffset
-                ).toFloat().coerceAtLeast(0f)
-    }
-
-    return HiddenScroll(top, bottom)
-}
-
-private fun ScrollState.hiddenScroll(): HiddenScroll = HiddenScroll(
-    top = value.toFloat(),
-    bottom = (maxValue - value).toFloat(),
-)
+): Modifier = verticalScrollShadow(rememberScrollbarState(state), height, color)
 
 private fun DrawScope.drawScrollShadows(
     hidden: HiddenScroll,

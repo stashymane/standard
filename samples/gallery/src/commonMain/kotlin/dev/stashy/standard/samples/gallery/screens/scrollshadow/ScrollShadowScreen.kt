@@ -1,6 +1,7 @@
 package dev.stashy.standard.samples.gallery.screens.scrollshadow
 
 import androidx.compose.foundation.layout.ExperimentalGridApi
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import dev.stashy.standard.samples.gallery.GalleryScreen
@@ -21,7 +22,9 @@ internal class ScrollShadowScreen : GalleryScreen {
         @OptIn(ExperimentalGridApi::class)
         SampleContent {
             ScrollStateScrollShadowSection()
+            ScrollStateScrollShadowSection("background", MaterialTheme.colorScheme.surfaceContainerLow)
             LazyListScrollShadowSection()
+            LazyListScrollShadowSection("background", MaterialTheme.colorScheme.surfaceContainerLow)
         }
     }
 }

@@ -1,6 +1,7 @@
 package dev.stashy.standard.ui.modifiers
 
-import androidx.compose.animation.core.EaseOut
+import androidx.compose.animation.core.EaseInOutSine
+import androidx.compose.animation.core.Easing
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -13,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -21,7 +23,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.Dp
@@ -41,17 +42,23 @@ private data class HiddenScroll(
 
 public object ScrollShadowDefaults {
     public inline val height: Dp
-        get() = 64.dp
+        get() = 32.dp
 
     @get:Composable
     public inline val color: Color
-        get() = MaterialTheme.colorScheme.scrim.copy(alpha = 0.3f)
+        get() = MaterialTheme.colorScheme.background
+
+    public val easing: Easing = EaseInOutSine
 }
 
 @Composable
-private fun rememberScrollShadowGradient(color: Color, height: Float): Brush = remember(color, height) {
+private fun rememberScrollShadowGradient(
+    color: Color,
+    height: Float,
+    easing: Easing
+): Brush = remember(color, height) {
     Brush.easedVerticalGradient(endY = height) {
-        easing = EaseOut.toEasingFunction()
+        this.easing = easing.toEasingFunction()
         stop(color)
         stop(color.copy(alpha = 0f))
     }
@@ -62,9 +69,10 @@ public fun Modifier.verticalScrollShadow(
     scrollbarState: ScrollbarState,
     height: Dp = ScrollShadowDefaults.height,
     color: Color = ScrollShadowDefaults.color,
+    easing: Easing = ScrollShadowDefaults.easing,
 ): Modifier {
     val heightPx = with(LocalDensity.current) { height.toPx() }
-    val gradient = rememberScrollShadowGradient(color, heightPx)
+    val gradient = rememberScrollShadowGradient(color, heightPx, easing)
 
     return drawWithContent {
         drawContent()

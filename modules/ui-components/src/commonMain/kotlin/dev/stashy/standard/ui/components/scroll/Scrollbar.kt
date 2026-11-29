@@ -1,6 +1,7 @@
 package dev.stashy.standard.ui.components.scroll
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.hoverable
@@ -17,6 +18,7 @@ import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
+import dev.stashy.standard.ui.animation.tweenFastOut
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -48,7 +50,8 @@ internal fun Scrollbar(
     scrollbarState: ScrollbarState,
     isVertical: Boolean,
     modifier: Modifier = Modifier,
-    style: ScrollbarStyle = LocalScrollbarStyle.current ?: ScrollbarStyle.default()
+    style: ScrollbarStyle = LocalScrollbarStyle.current,
+    alignment: ScrollbarAlignment = ScrollbarAlignment.Center,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val scope = rememberCoroutineScope()
@@ -57,19 +60,30 @@ internal fun Scrollbar(
     val hovered by interactionSource.collectIsHoveredAsState()
     var dragging by remember { mutableStateOf(false) }
     val active = hovered || dragging
-    val color by animateColorAsState(if (active) style.activeThumbColor else style.thumbColor)
+    val thickness by animateDpAsState(
+        if (active) style.activeThickness else style.thickness,
+        tweenFastOut(200)
+    )
+    val color by animateColorAsState(
+        if (active) style.activeColor else style.color,
+        tweenFastOut(200)
+    )
     val gutterColor by animateColorAsState(
-        if (active) style.gutterColor else style.gutterColor.copy(alpha = 0f)
+        if (active) style.gutterColor else style.gutterColor.copy(alpha = 0f),
+        tweenFastOut(200)
     )
 
     if (scrollbarState.maxValue <= 0.0) return
 
-    val trackModifier = if (isVertical) {
-        Modifier.width(style.thickness + style.gutter).fillMaxHeight()
-    } else {
-        Modifier.height(style.thickness + style.gutter).fillMaxWidth()
-    }
-    val thumbModifier = if (isVertical) Modifier.width(style.thickness) else Modifier.height(style.thickness)
+    val trackModifier = if (isVertical)
+        Modifier.width(style.width).fillMaxHeight()
+    else
+        Modifier.height(style.width).fillMaxWidth()
+
+    val thumbModifier = if (isVertical)
+        Modifier.width(thickness)
+    else
+        Modifier.height(thickness)
 
     Box(
         modifier = modifier
@@ -197,16 +211,16 @@ internal fun Scrollbar(
                 if (isVertical) crossSize else mainSize,
                 if (isVertical) mainSize else crossSize,
             ) {
+                val thumbCross = if (isVertical) thumbPlaceable.width else thumbPlaceable.height
+                val crossOffset = when (alignment) {
+                    ScrollbarAlignment.Start -> 0
+                    ScrollbarAlignment.Center -> (crossSize - thumbCross) / 2
+                    ScrollbarAlignment.End -> crossSize - thumbCross
+                }
                 if (isVertical) {
-                    thumbPlaceable.placeRelative(
-                        (crossSize - thumbPlaceable.width) / 2,
-                        thumbOffsetPx,
-                    )
+                    thumbPlaceable.placeRelative(crossOffset, thumbOffsetPx)
                 } else {
-                    thumbPlaceable.placeRelative(
-                        thumbOffsetPx,
-                        (crossSize - thumbPlaceable.height) / 2,
-                    )
+                    thumbPlaceable.placeRelative(thumbOffsetPx, crossOffset)
                 }
             }
         }

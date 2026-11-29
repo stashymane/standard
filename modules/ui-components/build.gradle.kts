@@ -45,6 +45,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
+            implementation(projects.modules.uiAnimation)
             implementation(projects.modules.uiGradients)
             implementation(projects.modules.utilTime)
 

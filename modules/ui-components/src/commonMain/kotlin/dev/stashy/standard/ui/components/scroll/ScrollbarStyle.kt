@@ -17,22 +17,42 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
+/**
+ * Cross-axis placement of the bar within its track: left/center/right for a vertical scrollbar,
+ * top/center/bottom for a horizontal one.
+ */
+public enum class ScrollbarAlignment {
+    Start,
+    Center,
+    End,
+}
+
+/** Visual style of a scrollbar. */
 @Stable
 public data class ScrollbarStyle(
-    public val thumbColor: Color,
-    public val activeThumbColor: Color,
+    /** Color of the bar when idle. */
+    public val color: Color,
+    /** Color of the bar while hovered or dragged. */
+    public val activeColor: Color,
+    /** Color of the gutter shown around the bar while hovered or dragged. */
     public val gutterColor: Color,
+    /** Total width of the scrollbar; the gutter is the space left around the bar. */
+    public val width: Dp,
+    /** Thickness of the bar when idle. */
     public val thickness: Dp,
-    public val gutter: Dp,
+    /** Thickness of the bar while hovered or dragged. */
+    public val activeThickness: Dp,
+    /** Shape of the bar. */
     public val shape: Shape,
 ) {
     public companion object {
         public val Basic: ScrollbarStyle = ScrollbarStyle(
-            thumbColor = Color.White.copy(alpha = 0.25f),
-            activeThumbColor = Color.White.copy(alpha = 0.5f),
-            gutterColor = Color.Black.copy(alpha = 0.1f),
+            color = ScrollbarDefaults.color,
+            activeColor = ScrollbarDefaults.activeColor,
+            gutterColor = ScrollbarDefaults.gutterColor,
+            width = ScrollbarDefaults.width,
             thickness = ScrollbarDefaults.thickness,
-            gutter = ScrollbarDefaults.thickness,
+            activeThickness = ScrollbarDefaults.activeThickness,
             shape = ScrollbarDefaults.shape,
         )
 
@@ -40,26 +60,35 @@ public data class ScrollbarStyle(
         public fun default(
             thumbColor: Color = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f),
             activeThumbColor: Color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
-            gutterColor: Color = MaterialTheme.colorScheme.background.copy(alpha = 0.25f),
+            gutterColor: Color = MaterialTheme.colorScheme.background.copy(alpha = 0.5f),
+            width: Dp = ScrollbarDefaults.width,
             thickness: Dp = ScrollbarDefaults.thickness,
-            gutter: Dp = thickness,
+            activeThickness: Dp = ScrollbarDefaults.activeThickness,
             shape: Shape = RoundedCornerShape(50),
         ): ScrollbarStyle = ScrollbarStyle(
-            thumbColor = thumbColor,
-            activeThumbColor = activeThumbColor,
+            color = thumbColor,
+            activeColor = activeThumbColor,
             gutterColor = gutterColor,
+            width = width,
             thickness = thickness,
-            gutter = gutter,
+            activeThickness = activeThickness,
             shape = shape,
         )
     }
 }
 
+/** Default values used by [ScrollbarStyle.Basic]. */
 public object ScrollbarDefaults {
-    public val thickness: Dp = 6.dp
+    public val color: Color = Color.White.copy(alpha = 0.25f)
+    public val activeColor: Color = Color.White.copy(alpha = 0.5f)
+    public val gutterColor: Color = Color.Black.copy(alpha = 0.1f)
+    public val width: Dp = 8.dp
+    public val thickness: Dp = 2.dp
+    public val activeThickness: Dp = 4.dp
     public val shape: Shape = RoundedCornerShape(50)
 }
 
+/** Style applied to all scrollbars in the subtree unless overridden. */
 public val LocalScrollbarStyle: ProvidableCompositionLocal<ScrollbarStyle> =
     compositionLocalOf { ScrollbarStyle.Basic }
 

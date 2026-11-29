@@ -4,12 +4,10 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.stashy.standard.samples.gallery.theme.GalleryTheme
-import dev.stashy.standard.ui.components.scroll.LocalScrollbarStyle
 import dev.stashy.standard.ui.components.scroll.VerticalScrollbar
 import dev.stashy.standard.ui.responsive.ContainerSize
 import dev.stashy.standard.ui.responsive.LocalResponsiveInfo
@@ -24,7 +22,7 @@ internal fun SampleContent(
     val responsiveInfo = LocalResponsiveInfo.current
     val containerWidth = responsiveInfo.width
 
-    Box(Modifier.fillMaxSize()) {
+    Row(Modifier.fillMaxSize()) {
         Grid(
             {
                 gap(8.dp)
@@ -39,12 +37,13 @@ internal fun SampleContent(
                     column(1f / columns)
                 }
             },
-            Modifier.fillMaxSize().verticalScroll(scrollState)
-                .padding(end = LocalScrollbarStyle.current.thickness * 2)
-        ) {
-            content()
-        }
-        VerticalScrollbar(scrollState, Modifier.align(Alignment.CenterEnd))
+            Modifier.fillMaxSize()
+                .weight(1f)
+                .verticalScroll(scrollState)
+                .padding(8.dp),
+            content = content
+        )
+        VerticalScrollbar(scrollState, alignment = End)
     }
 }
 

@@ -17,13 +17,15 @@ import androidx.compose.ui.unit.dp
 public fun VerticalScrollbar(
     scrollbarState: ScrollbarState,
     modifier: Modifier = Modifier,
-    style: ScrollbarStyle = LocalScrollbarStyle.current ?: ScrollbarStyle.default()
+    alignment: ScrollbarAlignment = ScrollbarAlignment.Center,
+    style: ScrollbarStyle = LocalScrollbarStyle.current
 ) {
     Scrollbar(
         scrollbarState = scrollbarState,
         isVertical = true,
         modifier = modifier,
         style = style,
+        alignment = alignment,
     )
 }
 
@@ -31,11 +33,13 @@ public fun VerticalScrollbar(
 public fun VerticalScrollbar(
     scrollState: ScrollState,
     modifier: Modifier = Modifier,
-    style: ScrollbarStyle = LocalScrollbarStyle.current ?: ScrollbarStyle.default()
+    alignment: ScrollbarAlignment = ScrollbarAlignment.Center,
+    style: ScrollbarStyle = LocalScrollbarStyle.current
 ) {
     VerticalScrollbar(
         scrollbarState = rememberScrollbarState(scrollState),
         modifier = modifier,
+        alignment = alignment,
         style = style,
     )
 }
@@ -44,11 +48,13 @@ public fun VerticalScrollbar(
 public fun VerticalScrollbar(
     lazyListState: LazyListState,
     modifier: Modifier = Modifier,
-    style: ScrollbarStyle = LocalScrollbarStyle.current ?: ScrollbarStyle.default()
+    alignment: ScrollbarAlignment = ScrollbarAlignment.Center,
+    style: ScrollbarStyle = LocalScrollbarStyle.current
 ) {
     VerticalScrollbar(
         scrollbarState = rememberScrollbarState(lazyListState),
         modifier = modifier,
+        alignment = alignment,
         style = style,
     )
 }

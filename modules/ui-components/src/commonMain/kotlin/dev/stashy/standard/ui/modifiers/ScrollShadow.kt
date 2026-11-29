@@ -33,6 +33,8 @@ import dev.stashy.standard.ui.components.scroll.rememberScrollbarState
 import dev.stashy.standard.ui.gradients.easedVerticalGradient
 import dev.stashy.standard.ui.gradients.stop
 import dev.stashy.standard.ui.gradients.toEasingFunction
+import dev.stashy.standard.ui.preview.ComponentPreview
+import dev.stashy.standard.ui.preview.PreviewHost
 
 /** Amount of content hidden by scrolling, in pixels, above and below the viewport. */
 private data class HiddenScroll(
@@ -133,33 +135,36 @@ private class ScrollShadowPreviewParameters : PreviewParameterProvider<Int> {
 }
 
 @Composable
-@Preview
+@ComponentPreview
 private fun VerticalScrollShadowPreview(
     @PreviewParameter(ScrollShadowPreviewParameters::class) offset: Int,
-) = Surface {
-    val scrollState = rememberScrollState(initial = offset)
+) = PreviewHost {
+    Surface {
+        val scrollState = rememberScrollState(initial = offset)
 
-    Box(Modifier.fillMaxWidth().height(200.dp)) {
-        Column(
-            Modifier
-                .fillMaxSize()
-                .verticalScrollShadow(scrollState)
-                .verticalScroll(scrollState)
-                .padding(12.dp)
-                .padding(end = 12.dp),
-        ) {
-            repeat(20) {
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(30.dp)
-                        .padding(2.dp)
-                        .background(MaterialTheme.colorScheme.surfaceContainer),
-                )
+        Box(Modifier.fillMaxWidth().height(200.dp)) {
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .verticalScrollShadow(scrollState)
+                    .verticalScroll(scrollState)
+                    .padding(12.dp)
+                    .padding(end = 12.dp),
+            ) {
+                repeat(20) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .height(40.dp)
+                            .padding(4.dp)
+                            .clip(MaterialTheme.shapes.small)
+                            .background(MaterialTheme.colorScheme.surfaceContainer),
+                    )
+                }
             }
-        }
 
-        VerticalScrollbar(scrollState, Modifier.align(Alignment.CenterEnd))
+            VerticalScrollbar(scrollState, Modifier.align(Alignment.CenterEnd))
+        }
     }
 }
 

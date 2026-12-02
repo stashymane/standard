@@ -8,9 +8,7 @@ import dev.stashy.standard.samples.gallery.components.SampleContent
 import dev.stashy.standard.samples.gallery.screens.scrollshadow.sections.LazyListScrollShadowSection
 import dev.stashy.standard.samples.gallery.screens.scrollshadow.sections.ScrollStateScrollShadowSection
 import dev.stashy.standard.samples.gallery.theme.GalleryTheme
-import org.koin.core.annotation.Factory
 
-@Factory(binds = [GalleryScreen::class])
 internal class ScrollShadowScreen : GalleryScreen {
     override val id = "scroll-shadow"
     override val title = "Scroll shadow"

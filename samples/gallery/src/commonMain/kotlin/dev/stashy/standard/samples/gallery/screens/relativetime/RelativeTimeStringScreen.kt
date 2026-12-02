@@ -6,14 +6,12 @@ import dev.stashy.standard.samples.gallery.GalleryScreen
 import dev.stashy.standard.samples.gallery.components.SampleContent
 import dev.stashy.standard.samples.gallery.screens.relativetime.sections.RelativeTimeSection
 import dev.stashy.standard.samples.gallery.theme.GalleryTheme
-import org.koin.core.annotation.Factory
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
-@Factory(binds = [GalleryScreen::class])
 internal class RelativeTimeStringScreen : GalleryScreen {
     override val id = "relative-time"
     override val title = "Relative time"

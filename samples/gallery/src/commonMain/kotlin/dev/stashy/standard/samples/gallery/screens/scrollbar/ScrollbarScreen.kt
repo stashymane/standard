@@ -6,9 +6,7 @@ import dev.stashy.standard.samples.gallery.GalleryScreen
 import dev.stashy.standard.samples.gallery.components.SampleContent
 import dev.stashy.standard.samples.gallery.screens.scrollbar.sections.*
 import dev.stashy.standard.samples.gallery.theme.GalleryTheme
-import org.koin.core.annotation.Factory
 
-@Factory(binds = [GalleryScreen::class])
 internal class ScrollbarScreen : GalleryScreen {
     override val id = "scrollbar"
     override val title = "Scrollbar"

@@ -7,9 +7,7 @@ import dev.stashy.standard.samples.gallery.GalleryScreen
 import dev.stashy.standard.samples.gallery.components.SampleContent
 import dev.stashy.standard.samples.gallery.screens.inlineicon.sections.InlineIconSection
 import dev.stashy.standard.samples.gallery.theme.GalleryTheme
-import org.koin.core.annotation.Factory
 
-@Factory(binds = [GalleryScreen::class])
 internal class InlineIconScreen : GalleryScreen {
     override val id = "inline-icon"
     override val title = "Inline icon"

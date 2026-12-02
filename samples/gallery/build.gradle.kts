@@ -4,7 +4,6 @@ plugins {
     alias(kotlinLibs.plugins.composeCompiler)
     alias(composeLibs.plugins.compose)
     alias(androidLibs.plugins.library)
-    alias(libs.plugins.koinCompiler)
 
     id("multiplatform.target.jvm")
     id("multiplatform.target.wasmJs.browser")
@@ -47,7 +46,6 @@ kotlin {
             implementation(ktorLibs.resources)
 
             implementation(libs.koin.core)
-            implementation(libs.koin.annotations)
             implementation(libs.koin.compose)
         }
 

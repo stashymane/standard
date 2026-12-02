@@ -32,11 +32,11 @@ import dev.stashy.standard.ui.responsive.LocalResponsiveInfo
 import dev.stashy.standard.ui.responsive.rememberResponsiveInfo
 import org.koin.compose.KoinApplication
 import org.koin.compose.getKoin
-import org.koin.plugin.module.dsl.koinConfiguration
+import org.koin.dsl.koinConfiguration
 
 @Composable
 fun App() {
-    KoinApplication(configuration = koinConfiguration<GalleryApp>()) {
+    KoinApplication(configuration = koinConfiguration { modules(galleryModule) }) {
         var darkTheme by rememberSaveable { mutableStateOf(true) }
         val responsiveInfo = rememberResponsiveInfo()
         

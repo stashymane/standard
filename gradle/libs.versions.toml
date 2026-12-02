@@ -9,15 +9,15 @@ koin = "4.2.2"
 koin-plugin = "1.2.3"
 materialIcons = "1.7.3"
 
-colormath = "3.7.0"
+colormath = "3.7.1"
 
-kotest = "6.2.6"
-testResources = "0.16.2"
+kotest = "6.2.7"
+testResources = "0.16.3"
 
 exposed = "1.6.1"
 h2 = "2.5.252"
 r2dbc-h2 = "1.1.0.RELEASE"
-sqlite = "3.53.4.0"
+sqlite = "3.54.1.0"
 
 [libraries]
 colormath-core = { module = "com.github.ajalt.colormath:colormath", version.ref = "colormath" }

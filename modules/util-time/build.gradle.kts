@@ -1,5 +1,3 @@
-import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
-
 plugins {
     alias(kotlinLibs.plugins.multiplatform)
     alias(androidLibs.plugins.library)
@@ -22,7 +20,6 @@ kotlin {
         namespace = "dev.stashy.standard.util.time"
     }
 
-    @OptIn(ExperimentalWasmDsl::class)
     wasmJs {
         binaries.executable()
     }

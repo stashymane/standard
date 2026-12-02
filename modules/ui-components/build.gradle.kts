@@ -1,6 +1,5 @@
 import org.jetbrains.compose.ComposeExtension
 import org.jetbrains.compose.resources.ResourcesExtension
-import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 
 plugins {
     alias(kotlinLibs.plugins.multiplatform)
@@ -34,7 +33,6 @@ kotlin {
         androidResources.enable = true
     }
 
-    @OptIn(ExperimentalWasmDsl::class)
     wasmJs {
         binaries.executable()
     }

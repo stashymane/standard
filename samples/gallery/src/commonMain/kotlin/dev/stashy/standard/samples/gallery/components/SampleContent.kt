@@ -13,7 +13,6 @@ import dev.stashy.standard.ui.responsive.ContainerSize
 import dev.stashy.standard.ui.responsive.LocalResponsiveInfo
 
 /** Scrollable page layout shared by the sample screens. */
-@OptIn(ExperimentalGridApi::class)
 @Composable
 internal fun SampleContent(
     content: @Composable GridScope.() -> Unit,
@@ -52,7 +51,6 @@ internal fun SampleContent(
 @Composable
 private fun SampleContentPreview() {
     GalleryTheme {
-        @OptIn(ExperimentalGridApi::class)
         SampleContent {
             Section("Section title") {
                 SampleItem(0)

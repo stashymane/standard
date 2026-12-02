@@ -1,5 +1,3 @@
-import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
-
 plugins {
     alias(kotlinLibs.plugins.multiplatform)
     alias(kotlinLibs.plugins.serialization)
@@ -17,7 +15,6 @@ plugins {
 kotlin {
     explicitApi()
 
-    @OptIn(ExperimentalWasmDsl::class)
     wasmJs {
         binaries.library()
     }

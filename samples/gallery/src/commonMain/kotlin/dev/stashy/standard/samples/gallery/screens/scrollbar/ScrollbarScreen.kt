@@ -1,6 +1,5 @@
 package dev.stashy.standard.samples.gallery.screens.scrollbar
 
-import androidx.compose.foundation.layout.ExperimentalGridApi
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import dev.stashy.standard.samples.gallery.GalleryScreen
@@ -15,7 +14,6 @@ internal class ScrollbarScreen : GalleryScreen {
     override val title = "Scrollbar"
     override val description = "Vertical and horizontal scrollbars bound to ScrollState and LazyListState."
 
-    @OptIn(ExperimentalGridApi::class)
     @Composable
     override fun Content() {
         SampleContent {

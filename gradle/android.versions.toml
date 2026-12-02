@@ -2,7 +2,7 @@
 agp = "9.3.3"
 
 jvm = "17"
-compileSdk = "37"
+compileSdk = "37.1"
 minSdk = "24"
 targetSdk = "37"
 

@@ -3,7 +3,7 @@ jvm = "25"
 jvm-target = "17"
 
 mavenPublish = "0.37.0"
-dokka = "2.2.0"
+dokka = "2.3.0"
 
 koin = "4.2.2"
 materialIcons = "1.7.3"

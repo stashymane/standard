@@ -30,6 +30,19 @@ public class DefaultNavigator(
         }
     }
 
+    override fun replace(route: NavKey) {
+        if (route !is OverlayNavKey) {
+            state.discardOverlays()
+        }
+
+        val stack = state.backStacks.getValue(state.topLevelRoute)
+        if (stack.isEmpty()) {
+            stack.add(route)
+        } else {
+            stack[stack.lastIndex] = route
+        }
+    }
+
     override fun canGoBack(): Boolean {
         val stack = state.backStacks.getValue(state.topLevelRoute)
         return stack.size > 1 || state.topLevelRoute != state.startRoute

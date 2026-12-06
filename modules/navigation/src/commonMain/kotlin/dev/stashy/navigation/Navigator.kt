@@ -25,6 +25,11 @@ public interface Navigator {
     public fun navigate(route: NavKey)
 
     /**
+     * Replaces the current destination with [route].
+     */
+    public fun replace(route: NavKey)
+
+    /**
      * Whether [goBack] would change navigation state.
      *
      * @return true if the current top-level stack can pop or the current top-level route is not the

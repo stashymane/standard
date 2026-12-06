@@ -141,6 +141,22 @@ internal class BrowserHistoryNavigator(
         }
     }
 
+    override fun replace(route: NavKey) {
+        val previousTopLevel = state.topLevelRoute
+        val previousDestination = state.lastNonOverlayRoute()
+
+        backing.replace(route)
+
+        if (
+            state.topLevelRoute != previousTopLevel ||
+            state.lastNonOverlayRoute() != previousDestination
+        ) {
+            val path = urlPath()
+            replaceState(path)
+            pathHistory[historyIndex] = path
+        }
+    }
+
     override fun goBack() {
         if (!canGoBack()) return
         if (state.backStack.lastOrNull() is OverlayNavKey) {

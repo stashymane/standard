@@ -3,6 +3,9 @@ package dev.stashy.data
 import dev.stashy.data.source.combine
 import dev.stashy.data.source.map
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
@@ -145,11 +148,17 @@ class DataSourceTest {
 
     @Test
     fun `await rethrows cancellation`() = runTest {
+        val started = CompletableDeferred<Unit>()
         val source = DataSource<String> {
-            throw CancellationException("gone")
+            started.complete(Unit)
+            awaitCancellation()
         }
 
-        val cancelled = assertFailsWith<CancellationException> { source.await() }
+        val awaiting = async { source.await() }
+        started.await()
+        awaiting.cancel(CancellationException("gone"))
+
+        val cancelled = assertFailsWith<CancellationException> { awaiting.await() }
         assertEquals("gone", cancelled.message)
     }
 }

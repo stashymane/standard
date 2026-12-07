@@ -44,6 +44,7 @@ include(
     "modules:coroutine-util",
     "modules:cron",
     "modules:data",
+    "modules:data-compose",
     "modules:exposed-cursor",
     "modules:exposed-cursor-jdbc",
     "modules:exposed-cursor-r2dbc",

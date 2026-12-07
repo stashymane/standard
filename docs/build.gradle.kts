@@ -7,6 +7,7 @@ dependencies {
     dokka(projects.modules.coroutineUtil)
     dokka(projects.modules.cron)
     dokka(projects.modules.data)
+    dokka(projects.modules.dataCompose)
     dokka(projects.modules.exposedCursor)
     dokka(projects.modules.exposedCursorJdbc)
     dokka(projects.modules.exposedCursorR2dbc)

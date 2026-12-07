@@ -5,6 +5,7 @@ import dev.stashy.data.DataSourceState
 import dev.stashy.data.KeyedDataSource
 import dev.stashy.data.valueOrNull
 import kotlinx.atomicfu.atomic
+import kotlinx.atomicfu.update
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
@@ -83,8 +84,8 @@ internal class DataSourceCache<K, T : Any>(
 
         if (closed.value) {
             entry.active--
-            if (entries.value[key] === entry) {
-                entries.value -= key
+            entries.update { currentEntries ->
+                if (currentEntries[key] === entry) currentEntries - key else currentEntries
             }
             entry.cancel()
             throw closedException()

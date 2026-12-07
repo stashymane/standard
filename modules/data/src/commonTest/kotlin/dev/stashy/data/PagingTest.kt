@@ -111,4 +111,19 @@ class PagingTest {
         assertTrue(result.isFailure)
         assertEquals("boom", result.exceptionOrNull()?.message)
     }
+
+    @Test
+    fun `cached pages are keyed by size and continuation key`() = runTest {
+        var loads = 0
+        val pager = DataSource.paged<String, Int> { _, _ ->
+            loads++
+            Page(listOf(loads), next = null)
+        }.cached(backgroundScope, CachePolicy.Unbounded)
+
+        assertEquals(Page(listOf(1), next = null), pager.page(size = 2).await().getOrThrow())
+        assertEquals(Page(listOf(1), next = null), pager.page(size = 2).await().getOrThrow())
+        assertEquals(Page(listOf(2), next = null), pager.page(size = 3).await().getOrThrow())
+        assertEquals(Page(listOf(3), next = null), pager.page(size = 2, key = "next").await().getOrThrow())
+        assertEquals(3, loads)
+    }
 }

@@ -6,6 +6,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
@@ -24,6 +25,26 @@ class DataSourceTest {
         assertEquals("value", source.await().getOrThrow())
         assertEquals(2, loads)
         assertNull(source.getOrNull())
+    }
+
+    @Test
+    fun `current state is loading without a retained value`() = runTest {
+        val source = DataSource { "value" }
+
+        assertEquals(DataSourceState.Loading, source.currentState)
+        source.await()
+        assertEquals(DataSourceState.Loading, source.currentState)
+    }
+
+    @Test
+    fun `refresh loads again for an uncached source`() = runTest {
+        var loads = 0
+        val source = DataSource { ++loads }
+
+        assertEquals(1, source.await().getOrThrow())
+        assertEquals(2, source.refresh().getOrThrow())
+        assertEquals(3, source.await().getOrThrow())
+        assertEquals(3, loads)
     }
 
     @Test
@@ -73,6 +94,21 @@ class DataSourceTest {
     }
 
     @Test
+    fun `mapping forwards refresh to its source`() = runTest {
+        var loads = 0
+        var maps = 0
+        val source = DataSource { ++loads }.map {
+            maps++
+            it * 2
+        }
+
+        assertEquals(2, source.await().getOrThrow())
+        assertEquals(4, source.refresh().getOrThrow())
+        assertEquals(2, loads)
+        assertEquals(2, maps)
+    }
+
+    @Test
     fun `mapping maps state`() = runTest {
         val source = DataSource { 1 }.map { it * 2 }
 
@@ -80,6 +116,13 @@ class DataSourceTest {
             DataSourceState.Success(2),
             source.state.first { it is DataSourceState.Success },
         )
+    }
+
+    @Test
+    fun `mapping preserves refresh state`() = runTest {
+        val refreshing = DataSourceState.Success(2, isRefreshing = true).map { it * 2 }
+
+        assertEquals(DataSourceState.Success(4, isRefreshing = true), refreshing)
     }
 
     @Test
@@ -117,6 +160,22 @@ class DataSourceTest {
     }
 
     @Test
+    fun `combining forwards refresh to all sources`() = runTest {
+        var firstLoads = 0
+        var secondLoads = 0
+        val combined = combine(
+            DataSource { ++firstLoads },
+            DataSource { ++secondLoads },
+        ) { first, second -> first + second }
+
+        assertEquals(2, combined.await().getOrThrow())
+
+        assertEquals(4, combined.refresh().getOrThrow())
+        assertEquals(2, firstLoads)
+        assertEquals(2, secondLoads)
+    }
+
+    @Test
     fun `combining four sources maps state`() = runTest {
         val combined = combine(
             DataSource { 1 },
@@ -132,6 +191,31 @@ class DataSourceTest {
     }
 
     @Test
+    fun `combining preserves refreshing state`() = runTest {
+        val first = object : DataSource<Int> {
+            override val state = MutableStateFlow<DataSourceState<Int>>(
+                DataSourceState.Success(1, isRefreshing = true),
+            )
+
+            override fun getOrNull(): Int? = 1
+
+            override suspend fun await(): Result<Int> = Result.success(1)
+        }
+        val second = object : DataSource<Int> {
+            override val state = MutableStateFlow<DataSourceState<Int>>(
+                DataSourceState.Success(2),
+            )
+
+            override fun getOrNull(): Int? = 2
+
+            override suspend fun await(): Result<Int> = Result.success(2)
+        }
+        val combined = combine(first, second) { a, b -> a + b }
+
+        assertEquals(DataSourceState.Success(3, isRefreshing = true), combined.state.first())
+    }
+
+    @Test
     fun `combining three sources fails if any source fails`() = runTest {
         val combined = combine(
             DataSource { 1 },
@@ -144,6 +228,14 @@ class DataSourceTest {
             assertIs<DataSourceState.Failure<Int>>(combined.state.first { it is DataSourceState.Failure }).cause.message,
         )
         assertEquals("boom", assertFailsWith<IllegalStateException> { combined.await() }.message)
+    }
+
+    @Test
+    fun `state is refreshing while loading or refreshing`() {
+        assertTrue(DataSourceState.Loading.isRefreshing)
+        assertTrue(DataSourceState.Success("value", isRefreshing = true).isRefreshing)
+        assertFalse(DataSourceState.Success("value").isRefreshing)
+        assertFalse(DataSourceState.Failure<String>(IllegalStateException()).isRefreshing)
     }
 
     @Test

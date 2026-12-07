@@ -3,6 +3,7 @@ package dev.stashy.data
 import dev.stashy.data.paged.PageLoader
 import dev.stashy.data.paged.Pager
 import dev.stashy.data.source.SuspendingDataSource
+import dev.stashy.data.source.SuspendingKeyedDataSource
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
@@ -10,19 +11,29 @@ import kotlinx.coroutines.flow.flow
  * Lazy data source.
  */
 public interface DataSource<out T : Any> {
-    /** Returns a value if one is available without suspending, otherwise null. */
+    /**
+     * Returns a value if one is available without suspending, otherwise null.
+     */
     public fun getOrNull(): T?
 
     /**
-     * Fetches the data source if necessary, suspending until a [Result] is available.
+     * Retrieves the DataSource, suspending until a [Result] is available.
      */
     public suspend fun await(): Result<T>
 
     /**
+     * Loads a fresh value, even if one is already available.
+     */
+    public suspend fun refresh(): Result<T> = await()
+
+    /**
+     * The most recent state available without suspending.
+     */
+    public val currentState: DataSourceState<T>
+        get() = getOrNull()?.let { DataSourceState.Success(it) } ?: DataSourceState.Loading
+
+    /**
      * Observes the state of this source.
-     *
-     * The default implementation is cold and performs one load for every collection. A
-     * [SharedDataSource] exposes a hot [kotlinx.coroutines.flow.StateFlow] with the same state.
      */
     public val state: Flow<DataSourceState<T>>
         get() = flow {
@@ -32,6 +43,11 @@ public interface DataSource<out T : Any> {
 
     public companion object {
         public operator fun <T : Any> invoke(load: suspend () -> T): DataSource<T> = SuspendingDataSource(load)
+
+        /** Creates a source whose value is selected by [load] for each key. */
+        public fun <K, T : Any> keyed(load: suspend (K) -> T): KeyedDataSource<K, T> =
+            SuspendingKeyedDataSource(load)
+
         public fun <K, T : Any> paged(loader: PageLoader<K, T>): PagedDataSource<K, T> = Pager(loader)
     }
 }

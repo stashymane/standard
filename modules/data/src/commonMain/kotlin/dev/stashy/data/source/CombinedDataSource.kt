@@ -21,9 +21,18 @@ internal class CombinedDataSource<R : Any>(
         return transform(values)
     }
 
-    override suspend fun await(): Result<R> = coroutineScope {
+    override val currentState: DataSourceState<R>
+        get() = combineStates(sources.map(DataSource<Any>::currentState), transform)
+
+    override suspend fun await(): Result<R> = load(DataSource<Any>::await)
+
+    override suspend fun refresh(): Result<R> = load(DataSource<Any>::refresh)
+
+    private suspend fun load(
+        load: suspend (DataSource<Any>) -> Result<Any>,
+    ): Result<R> = coroutineScope {
         runCatchingSuspend {
-            val values = sources.map { async { it.await().getOrThrow() } }.awaitAll()
+            val values = sources.map { async { load(it).getOrThrow() } }.awaitAll()
             transform(values)
         }
     }
@@ -42,8 +51,10 @@ private fun <R : Any> combineStates(
     states.forEach { if (it is DataSourceState.Failure) return DataSourceState.Failure(it.cause) }
     if (states.any { it is DataSourceState.Loading }) return DataSourceState.Loading
 
-    val values = states.map { (it as DataSourceState.Success<Any>).value }
-    return runCatching { transform(values) }.toDataSourceState()
+    val successes = states.map { it as DataSourceState.Success<Any> }
+    val values = successes.map { it.value }
+    val isRefreshing = successes.any { it.isRefreshing }
+    return runCatching { transform(values) }.toDataSourceState(isRefreshing)
 }
 
 public inline fun <A : Any, B : Any, R : Any> combine(

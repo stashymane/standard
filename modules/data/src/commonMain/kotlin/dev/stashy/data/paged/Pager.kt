@@ -4,8 +4,11 @@ import dev.stashy.data.DataSource
 import dev.stashy.data.PagedDataSource
 
 internal class Pager<K, T : Any>(
-    private val loader: PageLoader<K, T>,
+    loader: PageLoader<K, T>,
 ) : PagedDataSource<K, T> {
-    override fun page(size: Int, key: K?): DataSource<Page<T, K>> =
-        DataSource { loader.load(key, size) }
+    private val source = DataSource.keyed<PageRequest<K>, Page<T, K>> { request ->
+        loader.load(request.key, request.size)
+    }
+
+    override fun get(key: PageRequest<K>): DataSource<Page<T, K>> = source[key]
 }

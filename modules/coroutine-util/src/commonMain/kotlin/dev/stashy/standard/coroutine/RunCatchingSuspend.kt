@@ -16,3 +16,22 @@ public suspend inline fun <R> runCatchingSuspend(
 }.onFailure { _ ->
     currentCoroutineContext().ensureActive()
 }
+
+/**
+ * Maps a successful [Result] using the suspending [transform], ensuring that cancellation is handled properly.
+ *
+ * @see runCatchingSuspend
+ */
+public suspend inline fun <T, R> Result<T>.mapCatchingSuspend(
+    crossinline transform: suspend (T) -> R,
+): Result<R> = fold(
+    onSuccess = { value ->
+        runCatchingSuspend {
+            transform(value)
+        }
+    },
+    onFailure = { cause ->
+        currentCoroutineContext().ensureActive()
+        Result.failure(cause)
+    },
+)

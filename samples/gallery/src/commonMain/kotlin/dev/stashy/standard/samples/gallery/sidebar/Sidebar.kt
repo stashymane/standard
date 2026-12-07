@@ -61,7 +61,6 @@ internal fun Sidebar(
 
                     ListItem(
                         modifier = Modifier.clickable { onSelect(screen) },
-                        headlineContent = { Text(screen.title) },
                         colors = if (selected) ListItemDefaults.colors(
                             containerColor = MaterialTheme.colorScheme.secondaryContainer,
                             headlineColor = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -71,7 +70,9 @@ internal fun Sidebar(
                             headlineColor = MaterialTheme.colorScheme.onSurface,
                             supportingColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         ),
-                    )
+                    ) {
+                        Text(screen.title)
+                    }
                 }
             }
 

@@ -22,7 +22,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            api(projects.modules.data)
+            api(projects.modules.dataCore)
             api(composeLibs.jb.runtime)
         }
     }

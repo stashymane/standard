@@ -14,7 +14,7 @@ kotlin {
 
     sourceSets {
         jvmMain.dependencies {
-            api(projects.modules.exposedCursor)
+            api(projects.modules.exposedCursorCore)
             api(libs.exposed.jdbc)
         }
 

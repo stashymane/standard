@@ -7,7 +7,7 @@ plugins {
 kotlin {
     sourceSets {
         jvmMain.dependencies {
-            api(projects.modules.exposedCursor)
+            api(projects.modules.exposedCursorCore)
             api(kotlinLibs.test)
             api(kotlinLibs.test.junit)
             api(kotlinLibs.coroutines.core)

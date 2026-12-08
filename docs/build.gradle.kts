@@ -6,9 +6,9 @@ plugins {
 dependencies {
     dokka(projects.modules.coroutineUtil)
     dokka(projects.modules.cron)
-    dokka(projects.modules.data)
+    dokka(projects.modules.dataCore)
     dokka(projects.modules.dataCompose)
-    dokka(projects.modules.exposedCursor)
+    dokka(projects.modules.exposedCursorCore)
     dokka(projects.modules.exposedCursorJdbc)
     dokka(projects.modules.exposedCursorR2dbc)
     dokka(projects.modules.exposedModel)

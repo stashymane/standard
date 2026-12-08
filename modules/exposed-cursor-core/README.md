@@ -1,4 +1,4 @@
-# exposed-cursor
+# exposed-cursor-core
 
 Cursor-based paging for Exposed.
 

@@ -8,9 +8,9 @@ plugins {
 val standardModules = listOf(
     "coroutine-util",
     "cron",
-    "data",
+    "data-core",
     "data-compose",
-    "exposed-cursor",
+    "exposed-cursor-core",
     "exposed-cursor-jdbc",
     "exposed-cursor-r2dbc",
     "exposed-model",
@@ -29,18 +29,12 @@ val standardModules = listOf(
     "worker-ktor",
 )
 
-// Aliases cannot be a prefix of another alias, otherwise Gradle will not generate an accessor for them.
-val aliasOverrides = mapOf(
-    "data" to "data-core",
-    "exposed-cursor" to "exposed-cursor-core",
-)
-
 catalog {
     versionCatalog {
         version("standard", project.version.toString())
 
         standardModules.forEach { module ->
-            library(aliasOverrides[module] ?: module, "dev.stashy.standard", module).versionRef("standard")
+            library(module, "dev.stashy.standard", module).versionRef("standard")
         }
     }
 }

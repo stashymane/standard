@@ -1,4 +1,4 @@
-# data
+# data-core
 
 Composable data source API.
 

@@ -65,6 +65,7 @@ include(
     "modules:worker-exposed-r2dbc",
     "modules:worker-exposed-tests",
     "modules:worker-ktor",
+    "version-catalog",
     "samples:gallery",
     "samples:navigation-sample",
 )

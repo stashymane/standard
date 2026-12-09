@@ -7,6 +7,7 @@ import kotlinx.serialization.Serializable
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 @Serializable
 sealed interface TestRoutes {
@@ -149,14 +150,16 @@ class ResourcePathsTest {
 
     @Test
     fun `decoding rejects overlays`() {
-        assertNull(
+        val result =
             decodeFromResourcePath(
                 location = "/overlay",
                 rootSerializer = OverlayTestRoutes.serializer(),
                 resourcesFormat = defaultResourcesFormat,
                 accept = { it !is OverlayNavKey },
             )
-        )
+
+        assertTrue(result.isFailure)
+        assertNull(result.getOrNull())
     }
 
     @Test
@@ -168,7 +171,15 @@ class ResourcePathsTest {
                 rootSerializer = CollidingTestRoutes.serializer(),
                 resourcesFormat = defaultResourcesFormat,
                 accept = { it !is OverlayNavKey },
-            ),
+            ).getOrNull(),
+        )
+    }
+
+    @Test
+    fun `normalization preserves encoded path segments when a query is present`() {
+        assertEquals(
+            "/assets/a%2Fb%20c?download=true",
+            normalizeResourceLocation("/assets/a%2Fb%20c?download=true"),
         )
     }
 }

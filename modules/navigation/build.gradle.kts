@@ -33,6 +33,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
+            api(ktorLibs.http)
             api(ktorLibs.resources)
             implementation(composeLibs.androidx.navigation3.ui)
 

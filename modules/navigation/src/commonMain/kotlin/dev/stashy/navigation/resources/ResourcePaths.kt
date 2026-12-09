@@ -47,6 +47,32 @@ internal fun <T : Any> T.toResourcePath(
     return normalizeResourceLocation(full.ifEmpty { "/" })
 }
 
+/**
+ * Builds a URL for a [@Resource][Resource]-annotated serializable instance.
+ *
+ * The origin of [baseUrl] is retained while its path, query, and fragment are replaced.
+ * When [baseUrl] is `null`, Ktor's default origin is used.
+ */
+@PublishedApi
+internal fun <T : Any> T.toResourceUrl(
+    rootSerializer: KSerializer<T>,
+    baseUrl: Url?,
+    resourcesFormat: ResourcesFormat = defaultResourcesFormat,
+): Url {
+    val location = toResourcePath(rootSerializer, resourcesFormat)
+    val [path, query] = splitResourceLocation(location)
+    val builder = if (baseUrl == null) URLBuilder() else URLBuilder(baseUrl)
+    builder.encodedPath = path
+    builder.encodedParameters = ParametersBuilder().apply {
+        if (!query.isNullOrEmpty()) {
+            appendAll(parseQueryString(query, decode = false))
+        }
+    }
+    builder.encodedFragment = ""
+    builder.trailingQuery = false
+    return builder.build()
+}
+
 @OptIn(InternalSerializationApi::class)
 private fun <T : Any> resourcePathSerializer(
     rootSerializer: KSerializer<T>,
@@ -68,35 +94,54 @@ internal inline fun <reified T : Any> fromResourcePath(
     location: String,
     rootSerializer: KSerializer<T>,
     resourcesFormat: ResourcesFormat = defaultResourcesFormat,
-): T? = decodeFromResourcePath(location, rootSerializer, resourcesFormat) as? T
+): T? =
+    decodeFromResourcePath(location, rootSerializer, resourcesFormat).getOrNull() as? T
 
+/**
+ * Resolves a resource location to a [@Resource][Resource]-annotated subtype of the root serializer.
+ *
+ * Candidates are tried in declaration order. Path matches that fail to decode do not prevent
+ * later candidates from matching.
+ */
 @PublishedApi
 internal fun decodeFromResourcePath(
     location: String,
     rootSerializer: KSerializer<*>,
     resourcesFormat: ResourcesFormat,
     accept: (Any) -> Boolean = { true },
-): Any? {
-    val (path, query) = splitResourceLocation(location)
+): Result<Any> {
+    val [path, query] = splitResourceLocation(location)
     val normalizedPath = normalizeResourcePath(path)
     val queryParams = if (query.isNullOrEmpty()) Parameters.Empty else parseQueryString(query)
 
-    return resourceSerializers(rootSerializer).firstNotNullOfOrNull { child ->
+    var decodingFailure: Throwable? = null
+    var matched = false
+
+    for (child in resourceSerializers(rootSerializer)) {
         val pattern = resourcesFormat.encodeToPathPattern(child)
-        val pathParams = matchResourcePath(pattern, normalizedPath) ?: return@firstNotNullOfOrNull null
+        val pathParams = matchResourcePath(pattern, normalizedPath) ?: continue
 
         val querySpecs = resourcesFormat.encodeToQueryParameters(child)
-        for (spec in querySpecs) {
-            if (!spec.isOptional && queryParams.getAll(spec.name).isNullOrEmpty()) {
-                return@firstNotNullOfOrNull null
-            }
+        if (querySpecs.any { (val name, val isOptional) -> !isOptional && queryParams.getAll(name).isNullOrEmpty() }) {
+            continue
         }
 
+        matched = true
         val merged = mergeResourceParameters(pathParams, queryParams)
-        runCatching {
+        val decoded = runCatching {
             resourcesFormat.decodeFromParameters(child, merged)
-        }.getOrNull()?.takeIf(accept)
+        }
+        decoded.exceptionOrNull()?.let { decodingFailure = it }
+        val resource = decoded.getOrNull() ?: continue
+        if (accept(resource)) return Result.success(resource)
     }
+
+    val message = when {
+        decodingFailure != null -> "Failed to decode a resource from location '$location'"
+        matched -> "No acceptable resource matches location '$location'"
+        else -> "No resource matches location '$location'"
+    }
+    return Result.failure(ResourceDecodingException(location, message, decodingFailure))
 }
 
 @OptIn(InternalSerializationApi::class, ExperimentalSerializationApi::class)

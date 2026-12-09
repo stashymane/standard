@@ -50,7 +50,7 @@ public inline fun <reified Entry : NavKey> rememberNavigator(
                 rootSerializer = serializer<Entry>(),
                 resourcesFormat = resourcesFormat,
                 accept = { candidate -> candidate is Entry && candidate !is OverlayNavKey },
-            ) as? Entry
+            ).getOrNull() as? Entry
         route ?: state.backStack.lastOrNull { it !is OverlayNavKey } ?: state.startRoute
     },
 )

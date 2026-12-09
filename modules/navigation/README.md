@@ -51,6 +51,23 @@ NavDisplay(
 The overload above uses the generated serializer for `Route`. Pass a `KSerializer<NavKey>` explicitly
 when the top-level routes do not share a single serializable hierarchy.
 
+## URL and resource mapping
+
+Resources can be converted to and from Ktor URLs independently of the navigator:
+
+```kotlin
+val url = Url.fromResource<Route>(
+    resource = Route.Article("kotlin"),
+    baseUrl = Url("https://example.com"),
+)
+// https://example.com/article/kotlin
+
+val route: Result<Route> = url.decodeResource<Route>()
+```
+
+The base URL's origin is retained while its path, query, and fragment are replaced. When no base URL
+is given, Ktor's default origin is used. Decoding only considers the URL's path and query.
+
 ## Overlay destinations
 
 Overlay destinations are ephemeral and never addressable. Declare them with `OverlayNavKey`:

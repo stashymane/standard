@@ -42,11 +42,7 @@ internal fun normalizeResourceLocation(location: String): String {
     if (queryParams.isEmpty()) return normalizedPath
 
     val builder = URLBuilder().apply {
-        if (normalizedPath == "/") {
-            pathSegments = listOf("")
-        } else {
-            appendPathSegments(*normalizedPath.removePrefix("/").split('/').toTypedArray())
-        }
+        encodedPath = normalizedPath
         parameters.appendAll(queryParams)
     }
     val full = builder.build().fullPath
